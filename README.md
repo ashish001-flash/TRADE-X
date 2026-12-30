@@ -1,105 +1,199 @@
-📈 TradeX
+# 📈 TradeX – Real-Time Fintech Trading Platform
 
-A real-time fintech trading platform with live market data, instant order updates and virtual money.
+A full-stack paper trading platform designed to simulate real-world stock trading with live market data, real-time order updates, and virtual money.
 
-## 1. System Architecture
+TradeX allows users to practise buying and selling stocks, monitor market movements, manage portfolios, and track profit/loss without risking real money.
 
-![TradeX System Architecture](https://github.com/ashish001-flash/TRADE-X/blob/home-component/1.png?raw=true)
+##  System Architecture
 
+![TradeX System Architecture](https://raw.githubusercontent.com/ashish001-flash/TRADE-X/home-component/1.png)
 
-2. What TradeX does
+For detailed system design, database relationships, API specifications, and order execution workflows, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-TradeX is a paper trading platform: you can practise buying and selling shares with virtual money while prices move live on screen. Market data is simulated.
+##  What is TradeX?
 
-In simple words: you log in, pick some stocks, watch their prices change, place an order, and see your portfolio update.
+TradeX is a paper trading platform where users can trade stocks using virtual money instead of real capital.
 
-: Features
-	Feature -> What you can do
-🔐	Secure login	Register and start with ₹1,00,000 virtual funds
-👀	Watchlist	Search stocks and follow live prices
-🕯️	Live charts	View 1 minute, 5 minute and daily candles
-🛒	Orders	Place, change and cancel market or limit orders
-💼	Portfolio	Check holdings, positions, funds and profit/loss
-🔔	Instant updates	See order status change without refreshing
-🎯 Engineering Goals
-Goal	How I will achieve it	Status
+Users can:
+- Register and receive ₹1,00,000 in virtual funds.
+- Search stocks and create personalized watchlists.
+- Monitor live simulated stock prices.
+- View candlestick charts.
+- Place, modify, and cancel market and limit orders.
+- Track holdings, positions, available funds, and profit/loss.
+- Receive instant order status updates without refreshing the page.
 
-Support 3,000+ concurrent users	Stateless WebSocket gateways behind Nginx	⏳ To be tested
-Deliver ticks in under 50 ms	WebSockets with Redis Pub/Sub	⏳ To be measured
-Keep transactions correct	PostgreSQL transactions with optimistic locking	🔨 Planned
-Keep the UI smooth	Redux Toolkit with batched price updates	🔨 Planned
-🧩 How It Works
+**Note:** Market prices are simulated. TradeX does not connect to real stock exchanges or execute real-money trades.
 
-TradeX system architecture
+## ✨ Key Features
 
-📡 How a price reaches your screen
-The market simulator creates a new price.
-Redis Pub/Sub passes it to every WebSocket server.
-Each server sends it only to users watching that stock.
-Redux stores it, and the watchlist and chart update.
-🧾 What happens when you place an order
-Matching Engine
-Database
-API
-Matching Engine
-Database
-API
-Trader
-Buy 10 shares
-Check and block funds
-Order is OPEN
-New order (via Redis)
-Execute when price matches
-Order is EXECUTED (live, via WebSocket)
-Trader
-🔒 Why optimistic locking?
+| Feature | Description |
+|---|---|
+| 🔐 Authentication | Secure registration and login |
+| 💰 Virtual Wallet | Start with ₹1,00,000 virtual funds |
+| 👀 Watchlist | Search and follow stocks |
+| 📊 Live Market Data | Real-time simulated price updates |
+| 🕯️ Candlestick Charts | 1-minute, 5-minute and daily intervals |
+| 🛒 Order Management | Place, modify and cancel orders |
+| 💼 Portfolio | Track holdings, positions and P&L |
+| 🔔 Live Notifications | Instant order status updates |
 
-Imagine two orders trying to spend the same money at the same moment. Each wallet has a version number. An update succeeds only if the version has not changed since it was read. The other request must read the new balance and try again, so money is never spent twice.
+## 🛠️ Tech Stack
 
-🛠 Tech Stack
-Layer	Technology	Why
-Frontend	React, Redux Toolkit, Tailwind CSS	Fast, organised interface
-Charts	Lightweight Charts	Candlestick charts
-Backend	Node.js, Express.js	REST APIs
-Real-time	WebSockets, Redis Pub/Sub	Two-way live data
-Database	PostgreSQL	Reliable transactions
-Deployment	Docker Compose, Nginx	Run and balance services
-🚀 Getting Started
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React.js | User interface |
+| State Management | Redux Toolkit | Centralized application state |
+| Styling | Tailwind CSS | Responsive UI |
+| Charts | Lightweight Charts | Candlestick visualization |
+| Backend | Node.js, Express.js | REST APIs and business logic |
+| Real-time Communication | WebSockets | Live market and order updates |
+| Messaging | Redis Pub/Sub | Distributing market events |
+| Database | PostgreSQL | Persistent transactional data |
+| Deployment | Docker, Docker Compose, Nginx | Containerization and routing |
 
-These steps will work once the code is added.
+## ⚙️ How TradeX Works
 
-You need: Node.js, Docker with Docker Compose, and Git.
+### 1. Real-Time Market Data Flow
 
-bash
-git clone https://github.com/<your-username>/tradex.git
-cd tradex
+1. The Market Simulator generates simulated stock prices.
+2. Redis Pub/Sub distributes price updates to WebSocket gateways.
+3. WebSocket gateways send updates to clients subscribed to those stocks.
+4. Redux Toolkit updates the application state.
+5. Watchlists and charts display the latest prices.
+
+### 2. Order Execution Flow
+
+1. A user places a market or limit order.
+2. The API validates the order and checks available funds or holdings.
+3. Required funds or quantities are blocked.
+4. The order is stored with an `OPEN` status.
+5. The Matching Engine checks whether the order can be executed.
+6. Eligible orders are executed inside a PostgreSQL transaction.
+7. WebSocket gateways broadcast the updated order status.
+8. The user's portfolio is updated.
+
+### 3. Transaction Consistency
+
+TradeX uses PostgreSQL transactions and optimistic locking to prevent concurrent requests from incorrectly updating wallet balances or executing the same order more than once.
+
+## 🎯 Engineering Goals
+
+The following are design and performance targets, not yet verified production benchmarks.
+
+| Goal | Approach | Status |
+|---|---|---|
+| 3,000+ concurrent users | Horizontally scalable WebSocket gateways | To be tested |
+| Sub-50ms tick delivery | WebSockets and Redis Pub/Sub | To be measured |
+| Transaction consistency | PostgreSQL transactions and optimistic locking | Planned |
+| Smooth UI updates | Redux Toolkit and batched price updates | Planned |
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Docker and Docker Compose
+- Git
+
+### Clone the repository
+
+```bash
+git clone https://github.com/ashish001-flash/TRADE-X.git
+cd TRADE-X
+```
+
+### Environment configuration
+
+Once the application configuration is implemented:
+
+```bash
 cp .env.example .env
+```
+
+Configure the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `REDIS_URL` | Redis connection string |
+| `JWT_SECRET` | JWT signing secret |
+| `CLIENT_URL` | Frontend origin allowed by the backend |
+
+### Run with Docker Compose
+
+Once `docker-compose.yml` and the application services are implemented:
+
+```bash
 docker compose up -d --build
-Variable	Purpose
-DATABASE_URL	PostgreSQL connection
-REDIS_URL	Redis connection
-JWT_SECRET	Signs login sessions
-CLIENT_URL	Allowed frontend address
-📁 Project Structure
-tradex/
-├── client/              # React + Redux app
+```
+
+**Note:** The complete application setup is still being developed. These commands describe the intended setup and will work once the required code, configuration, and Docker services are in place.
+
+## 📁 Project Structure
+
+```text
+TRADE-X/
+│
+├── client/                 # React frontend
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── redux/
+│   │   └── services/
+│   │
 ├── server/
-│   ├── api/             # REST API
-│   ├── gateway/         # WebSocket server
-│   ├── simulator/       # Market price generator
-│   └── engine/          # Order matching
-├── db/                  # Migrations and seed data
-├── loadtest/            # Performance tests
+│   ├── api/                # Express REST API
+│   ├── gateway/            # WebSocket gateway
+│   ├── simulator/          # Market price simulator
+│   └── engine/              # Order matching engine
+│
+├── db/                     # Database migrations and seeds
+├── loadtest/               # Performance and load tests
+├── docs/
+│   └── images/             # Architecture diagrams
+│
 ├── docker-compose.yml
-├── ARCHITECTURE.md      # Detailed HLD and LLD
+├── .env.example
+├── ARCHITECTURE.md
 └── README.md
+```
 
-🗺 My Build Roadmap
-[ ] Database design and authentication
-[ ] Market simulator and WebSocket streaming
-[ ] Watchlist and live charts
-[ ] Orders and matching engine
-[ ] Portfolio pages
-[ ] Concurrency tests and load testing
+## 🗺️ Development Roadmap
 
-Educational project. Simulated data, no real money.
+- [ ] Database schema and migrations
+- [ ] User authentication and virtual wallets
+- [ ] Market simulator
+- [ ] Redis Pub/Sub integration
+- [ ] WebSocket gateway
+- [ ] Watchlist and live charts
+- [ ] Order management and matching engine
+- [ ] Portfolio and P&L calculations
+- [ ] Optimistic locking and concurrency handling
+- [ ] Docker deployment
+- [ ] Performance and load testing
+
+## 🔮 Future Improvements
+
+- Redis Streams or Kafka for durable event processing.
+- Partial order execution.
+- Partitioned matching engines.
+- PostgreSQL read replicas.
+- Advanced monitoring and observability.
+
+## 👨‍💻 About the Project
+
+TradeX is an individual full-stack engineering project focused on exploring real-world fintech system design, backend engineering, real-time communication, database consistency, and scalable application architecture.
+
+The project is being developed with an emphasis on understanding how trading platforms handle concurrent requests, market data distribution, and reliable order execution.
+
+## 📚 Documentation
+
+- [System Architecture – HLD and LLD](ARCHITECTURE.md)
+
+---
+
+**TradeX – Learn, Trade, and Experiment Without Risk.**
+
+*Educational paper trading project. Uses simulated market data and virtual money only.*
