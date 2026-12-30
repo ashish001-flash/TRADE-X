@@ -2,9 +2,9 @@
 
 A real-time fintech trading platform with live market data, instant order updates and virtual money.
 
- 1. System Architecture
+## 1. System Architecture
 
-[TradeX System Architecture](https://github.com/ashish001-flash/TRADE-X/blob/home-component/1.png)
+![TradeX System Architecture](https://github.com/ashish001-flash/TRADE-X/blob/home-component/1.png?raw=true)
 
 
 2. What TradeX does
