@@ -188,9 +188,7 @@ TradeX is an individual full-stack engineering project focused on exploring real
 
 The project is being developed with an emphasis on understanding how trading platforms handle concurrent requests, market data distribution, and reliable order execution.
 
-## 📚 Documentation
 
-- [System Architecture – HLD and LLD](ARCHITECTURE.md)
 
 ---
 
