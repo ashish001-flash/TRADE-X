@@ -1,0 +1,31 @@
+{
+  "name": "tradex",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TradeX — real-time paper trading platform (simulated market data and virtual money only)",
+  "workspaces": [
+    "client",
+    "server",
+    "db"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:client": "npm run dev --workspace=client",
+    "build:client": "npm run build --workspace=client",
+    "dev:api": "npm run dev:api --workspace=server",
+    "dev:gateway": "npm run dev:gateway --workspace=server",
+    "dev:simulator": "npm run dev:simulator --workspace=server",
+    "dev:engine": "npm run dev:engine --workspace=server",
+    "migrate": "npm run migrate --workspace=db",
+    "seed": "npm run seed --workspace=db",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "npm run lint --workspace=client"
+  },
+  "devDependencies": {
+    "vitest": "^3.1.1"
+  }
+}

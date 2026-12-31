@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env
+
+# Build outputs
+dist/
+client/dist/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Legacy local SQLite DB (do not commit)
+server/prisma/dev.db
+server/prisma/dev.db-journal
+
+# Unrelated local scratch/study files (kept locally, excluded from commits)
+server/data/
+server/build_infosys_pdf.js
+server/build_master_pdf.js
+server/master_guide.html
+server/test_output.pdf
+server/test_pdf.js
+test.html

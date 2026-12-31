@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tradex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tradex
+      POSTGRES_PASSWORD: tradex_dev_password
+      POSTGRES_DB: tradex
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradex -d tradex"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: tradex-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db-init:
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    container_name: tradex-db-init
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
+    command: ["sh", "-c", "node migrate.js && node seed.js"]
+    restart: "no"
+
+volumes:
+  postgres_data:
