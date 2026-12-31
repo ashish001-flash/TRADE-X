@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String      @id @default(uuid())
+  email           String      @unique
+  password        String
+  twoFactorSecret String?
+  is2FAEnabled    Boolean     @default(false)
+  balance         Float       @default(100000)
+  usedMargin      Float       @default(0)
+  createdAt       DateTime    @default(now())
+  orders          Order[]
+  holdings        Holding[]
+  positions       Position[]
+  watchlists      Watchlist[]
+}
+
+model Instrument {
+  symbol         String          @id
+  name           String
+  exchange       String          // e.g., NSE, BSE
+  instrumentType String          // EQUITY, FUT, OPT
+  tickSize       Float
+  watchlistItems WatchlistItem[]
+  orders         Order[]
+  holdings       Holding[]
+  positions      Position[]
+}
+
+model Watchlist {
+  id        String          @id @default(uuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime        @default(now())
+  items     WatchlistItem[]
+}
+
+model WatchlistItem {
+  id           String     @id @default(uuid())
+  watchlistId  String
+  watchlist    Watchlist  @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  symbol       String
+  instrument   Instrument @relation(fields: [symbol], references: [symbol])
+  displayOrder Int
+
+  @@unique([watchlistId, symbol])
+}
+
+model Order {
+  id               String     @id @default(uuid())
+  userId           String
+  user             User       @relation(fields: [userId], references: [id])
+  symbol           String
+  instrument       Instrument @relation(fields: [symbol], references: [symbol])
+  transactionType  String     // "BUY" or "SELL"
+  orderType        String     // "MARKET", "LIMIT", "SL", "SL-M"
+  productType      String     // "CNC", "MIS"
+  quantity         Int
+  price            Float?
+  triggerPrice     Float?
+  status           String     @default("OPEN") // OPEN, COMPLETED, CANCELLED, REJECTED
+  executedQuantity Int        @default(0)
+  averagePrice     Float?
+  timestamp        DateTime   @default(now())
+}
+
+model Holding {
+  id         String     @id @default(uuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id])
+  symbol     String
+  instrument Instrument @relation(fields: [symbol], references: [symbol])
+  quantity   Int
+  avgPrice   Float
+
+  @@unique([userId, symbol])
+}
+
+model Position {
+  id           String     @id @default(uuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  symbol       String
+  instrument   Instrument @relation(fields: [symbol], references: [symbol])
+  productType  String
+  netQuantity  Int
+  buyQuantity  Int        @default(0)
+  buyValue     Float      @default(0)
+  sellQuantity Int        @default(0)
+  sellValue    Float      @default(0)
+
+  @@unique([userId, symbol, productType])
+}
