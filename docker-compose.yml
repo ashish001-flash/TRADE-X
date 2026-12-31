@@ -1,14 +1,11 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: tradex-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: tradex
       POSTGRES_PASSWORD: tradex_dev_password
       POSTGRES_DB: tradex
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -19,11 +16,8 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: tradex-redis
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "no"]
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -34,7 +28,6 @@ services:
     build:
       context: .
       dockerfile: db/Dockerfile
-    container_name: tradex-db-init
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,6 +35,109 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
     command: ["sh", "-c", "node migrate.js && node seed.js"]
     restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      API_PORT: 4000
+    command: ["node", "api/index.js"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  gateway:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      GATEWAY_PORT: 4001
+      WS_HEARTBEAT_INTERVAL_MS: ${WS_HEARTBEAT_INTERVAL_MS:-15000}
+      WS_MAX_BUFFERED_BYTES: ${WS_MAX_BUFFERED_BYTES:-65536}
+    command: ["node", "gateway/index.js"]
+    deploy:
+      replicas: 2
+
+  simulator:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      SIMULATOR_TICK_INTERVAL_MS: ${SIMULATOR_TICK_INTERVAL_MS:-1000}
+    command: ["node", "simulator/index.js"]
+
+  engine:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://tradex:tradex_dev_password@postgres:5432/tradex}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      ENGINE_SWEEP_INTERVAL_MS: ${ENGINE_SWEEP_INTERVAL_MS:-1000}
+    command: ["node", "engine/index.js"]
+    deploy:
+      replicas: 2
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - gateway
+      - client
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
 
 volumes:
   postgres_data:
